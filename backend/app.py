@@ -1,11 +1,16 @@
 import os
 from flask import Flask, jsonify
 import requests
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = Flask(__name__)
 
-# TODO: Replace with your actual API key
-API_KEY = os.environ.get("MARKETSTACK_API_KEY", "ffe6ea690e5d916bdae700ba1ead10d2")
+API_KEY = os.environ.get("MARKETSTACK_API_KEY")
+if not API_KEY:
+    raise ValueError("No MARKETSTACK_API_KEY set for Flask application")
+
 API_URL = "https://api.marketstack.com/v2/eod"
 
 @app.route("/api/stock/<string:symbol>")
