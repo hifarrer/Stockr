@@ -1,0 +1,26 @@
+import os
+from flask import Flask, jsonify
+import requests
+
+app = Flask(__name__)
+
+# TODO: Replace with your actual API key
+API_KEY = os.environ.get("MARKETSTACK_API_KEY", "ffe6ea690e5d916bdae700ba1ead10d2")
+API_URL = "https://api.marketstack.com/v2/eod"
+
+@app.route("/api/stock/<string:symbol>")
+def get_stock_data(symbol):
+    params = {
+        "access_key": API_KEY,
+        "symbols": symbol,
+    }
+    try:
+        response = requests.get(API_URL, params=params)
+        response.raise_for_status()  # Raise an exception for bad status codes
+        data = response.json()
+        return jsonify(data)
+    except requests.exceptions.RequestException as e:
+        return jsonify({"error": str(e)}), 500
+
+if __name__ == "__main__":
+    app.run(debug=True)
